@@ -1,8 +1,10 @@
+import { StormSpaceField } from '../../components/StormSpaceField'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   STORM_COMMANDER_FACTION_PIECE_ASSETS,
   STORM_COMMANDER_FACTION_VISUAL_THEMES,
 } from '../../chess/stormCommanderPieceAssets'
+import { ChessPieceSilhouette } from '../../components/ChessPieceSilhouette'
 import { StormCommanderShipPiece } from '../../components/StormCommanderShipPiece'
 import {
   advanceSloppyAggressiveTurn,
@@ -24,23 +26,22 @@ import {
   getFactionDisplayName,
   getPieceDisplayName,
 } from '../tactics/encounterConstants'
-import { getStormCommanderHeroForPiece } from '../heroes/heroProfiles'
+import { getStormCommanderHeroForPiece, STORM_COMMANDER_HERO_PROFILES } from '../heroes/heroProfiles'
+import { DifficultyDialog } from './DifficultyDialog'
+import { DIFFICULTY_OPTIONS, getCommanderTactics } from '../difficulty/difficultySettings'
+import {
+  STORM_COMMANDER_BRIEFING_LINE_DURATION_MS,
+  buildPilotChatterSequence,
+} from '../comms/pilotChatter'
+
+import { playCaptureAudio, primeGameAudio } from '../audio/gameAudio'
+import { getInitialCommsPiece } from '../comms/openingRadio'
 
 const ENEMY_MOVE_DELAY_MS = 3000
 const ENEMY_THINKING_SELECTION_INTERVAL_MS = 500
 const SELECTION_FLASH_DURATION_MS = 300
 const MOVE_ANIMATION_DURATION_MS = 1200
 
-const STORM_STARFIELD_LAYERS = [
-  ['nebula', null],
-  ['far', 'far'],
-  ['dust', 'dust'],
-  ['mid', 'mid'],
-  ['near', 'near'],
-  ['asteroid-far', 'asteroidFar'],
-  ['asteroid-wide', 'asteroidWide'],
-  ['asteroid-near', 'asteroidNear'],
-]
 
 const STORM_COMMANDER_PAWN_CAPTURE_HINT_SQUARES = new Set(['1,1', '3,1', '1,3', '3,3'])
 
@@ -62,18 +63,6 @@ function createSquares(board) {
 
 function getSquareLabel(square, board) {
   return `${String.fromCharCode(65 + square.x)}${board.height - square.y}`
-}
-
-function getInitialCommsPiece(pieces, encounterId) {
-  if (pieces.length === 0) {
-    return null
-  }
-
-  const seed = String(encounterId)
-    .split('')
-    .reduce((total, character) => total + character.charCodeAt(0), 0)
-
-  return pieces[seed % pieces.length]
 }
 
 function getRandomThinkingPieceId(pieces, currentPieceId) {
@@ -399,11 +388,13 @@ function MovementPatternIcon({ faction, pieceType }) {
 }
 
 function ShipCommsWindow({
+  heroOverride,
   ariaLabel,
   emptyText,
+  isSpeaking = false,
   piece,
-  pieceRotation,
   selectionFlash,
+  transmissionText,
   variant,
 }) {
   if (!piece) {
@@ -422,15 +413,18 @@ function ShipCommsWindow({
   const factionName = getFactionDisplayName(piece.faction)
   const displayPieceName = `${pieceName[0].toUpperCase()}${pieceName.slice(1)}`
   const shipClassName = `${displayPieceName} Class`
-  const pilotTitle = `${factionName} ${displayPieceName}`
-  const heroProfile = getStormCommanderHeroForPiece(piece)
-  const heroPortrait = heroProfile?.assets.portraits[0]
+  const heroProfile = heroOverride || getStormCommanderHeroForPiece(piece)
+  const heroPortrait = heroProfile?.assets.radioPortrait || heroProfile?.assets.portraits[0]
   const activeSelectionFlash =
     selectionFlash?.faction === piece.faction ? selectionFlash : null
 
   return (
     <aside
-      className={`storm-comms-window storm-comms-window-${variant}`}
+      className={[
+        'storm-comms-window',
+        `storm-comms-window-${variant}`,
+        isSpeaking ? 'is-speaking' : '',
+      ].filter(Boolean).join(' ')}
       aria-label={ariaLabel}
       data-faction={piece.faction}
     >
@@ -456,10 +450,10 @@ function ShipCommsWindow({
       <div
         className="storm-comms-portrait"
         role="img"
-        aria-label={`${pilotTitle} comms portrait`}
+        aria-label={`${factionName} ${displayPieceName} chess silhouette`}
         data-faction={piece.faction}
       >
-        <StormCommanderEncounterPiece piece={piece} pieceRotation={pieceRotation} />
+        <ChessPieceSilhouette pieceType={piece.type} />
       </div>
       <h2 aria-label={`${factionName} ${shipClassName}`}>
         <span className="storm-comms-title-faction">{factionName}</span>
@@ -467,7 +461,9 @@ function ShipCommsWindow({
       </h2>
       <div className="storm-comms-transmission">
         <MovementPatternIcon faction={piece.faction} pieceType={piece.type} />
-        <p className="storm-comms-bark">"{STORM_COMMANDER_PILOT_BARKS[piece.type]}"</p>
+        <p className="storm-comms-bark" aria-live={isSpeaking ? 'polite' : undefined}>
+          "{transmissionText || STORM_COMMANDER_PILOT_BARKS[piece.type]}"
+        </p>
       </div>
       {activeSelectionFlash ? (
         <div
@@ -505,7 +501,8 @@ function MissionStatList({ encounter }) {
         <dt>AI</dt>
         <dd>
           <span className="storm-mission-ai-type" data-faction={opponentFaction}>
-            Sloppy Aggressive
+            {DIFFICULTY_OPTIONS.find(option => option.id === encounter.difficulty?.mode)?.name || 'Standard'}
+            {encounter.difficulty?.mode && encounter.difficulty.mode !== 'standard' ? ` · ${getCommanderTactics(encounter).name}` : ''}
           </span>
         </dd>
       </div>
@@ -627,22 +624,38 @@ export function StormCommanderEncounterPage({
   setEncounter,
   showStarfieldLayers = false,
   starfieldLayerStyles,
+  showInitialBriefing = true,
+  isRadioPlaying = false,
+  boardFocusRef,
+  soundMuted = false,
+  onToggleSound,
 }) {
+  const [dismissedTurnNotice, setDismissedTurnNotice] = useState(null)
+  const [difficultyOpen, setDifficultyOpen] = useState(false)
   const [selection, setSelection] = useState(null)
   const [playerCommsSelection, setPlayerCommsSelection] = useState(null)
   const [opponentCommsSelection, setOpponentCommsSelection] = useState(null)
-  const [dismissedMissionEncounterId, setDismissedMissionEncounterId] = useState(null)
+  const [dismissedMissionEncounterId, setDismissedMissionEncounterId] = useState(showInitialBriefing ? null : encounter.id)
   const [selectionFlash, setSelectionFlash] = useState(null)
   const [pendingMoveAnimation, setPendingMoveAnimation] = useState(null)
   const [enemyThinkingPieceSelection, setEnemyThinkingPieceSelection] = useState(null)
+  const [briefingChatterSelection, setBriefingChatterSelection] = useState({
+    encounterId: null,
+    index: 0,
+  })
   const selectionFlashIdRef = useRef(0)
   const isMoveAnimating = Boolean(pendingMoveAnimation)
   const isPlayerTurn =
     encounter.status === 'active' && encounter.currentFaction === encounter.playerFaction
+  const isMissionResultOpen = encounter.status !== 'active'
+  const isMissionBriefingOpen =
+    encounter.status === 'active' && dismissedMissionEncounterId !== encounter.id
+  const turnNoticeId = `${encounter.id}:${encounter.round}:${encounter.currentFaction}`
+  const isBattlePaused = isMissionBriefingOpen || isRadioPlaying || difficultyOpen
   const isEnemyThinking =
     encounter.status === 'active' &&
     encounter.currentFaction !== encounter.playerFaction &&
-    !isMoveAnimating
+    !isMoveAnimating && !isBattlePaused
   const selectedPiece =
     isPlayerTurn && selection?.encounterId === encounter.id
       ? encounter.pieces.find(
@@ -653,11 +666,33 @@ export function StormCommanderEncounterPage({
     () => encounter.pieces.filter((piece) => piece.faction === encounter.playerFaction),
     [encounter.pieces, encounter.playerFaction],
   )
+  const briefingChatterSequence = useMemo(
+    () => buildPilotChatterSequence(encounter),
+    [encounter],
+  )
+  const briefingChatterIndex =
+    isMissionBriefingOpen && briefingChatterSelection.encounterId === encounter.id
+      ? briefingChatterSelection.index
+      : 0
+  const currentBriefingChatter =
+    isMissionBriefingOpen && briefingChatterSequence.length > 0
+      ? briefingChatterSequence[
+          Math.min(briefingChatterIndex, briefingChatterSequence.length - 1)
+        ]
+      : null
+  const briefingSpeakerPiece = currentBriefingChatter
+    ? encounter.pieces.find((piece) => piece.id === currentBriefingChatter.pieceId) || null
+    : null
+  const briefingPlayerPiece =
+    currentBriefingChatter?.side === 'player' ? briefingSpeakerPiece : null
+  const briefingOpponentPiece =
+    currentBriefingChatter?.side === 'opponent' ? briefingSpeakerPiece : null
   const playerCommsPiece =
-    playerCommsSelection?.encounterId === encounter.id
+    briefingPlayerPiece ||
+    (playerCommsSelection?.encounterId === encounter.id
       ? playerPieces.find((piece) => piece.id === playerCommsSelection.pieceId) ||
         getInitialCommsPiece(playerPieces, encounter.id)
-      : getInitialCommsPiece(playerPieces, encounter.id)
+      : getInitialCommsPiece(playerPieces, encounter.id))
   const opponentPieces = useMemo(
     () => encounter.pieces.filter((piece) => piece.faction !== encounter.playerFaction),
     [encounter.pieces, encounter.playerFaction],
@@ -677,6 +712,7 @@ export function StormCommanderEncounterPage({
       ? opponentPieces.find((piece) => piece.id === opponentCommsSelection.pieceId) || null
       : null
   const opponentCommsPiece =
+    briefingOpponentPiece ||
     (isEnemyThinking && opponentPieces.length === 1 ? opponentPieces[0] : null) ||
     enemyThinkingPiece ||
     manuallySelectedOpponentPiece ||
@@ -684,11 +720,13 @@ export function StormCommanderEncounterPage({
     opponentPieces[0] ||
     null
   const playerSoftSelectionPiece =
-    playerCommsSelection?.encounterId === encounter.id
+    briefingPlayerPiece ||
+    (playerCommsSelection?.encounterId === encounter.id
       ? playerPieces.find((piece) => piece.id === playerCommsSelection.pieceId) || null
-      : null
+      : null)
   const opponentSoftSelectionPiece =
-    !isEnemyThinking ? manuallySelectedOpponentPiece || latestOpponentMovePiece : null
+    briefingOpponentPiece ||
+    (!isEnemyThinking ? manuallySelectedOpponentPiece || latestOpponentMovePiece : null)
   const activeOpponentPiece = isEnemyThinking
     ? enemyThinkingPiece || opponentPieces[0] || null
     : null
@@ -699,10 +737,6 @@ export function StormCommanderEncounterPage({
         : [],
     [encounter, selectedPiece],
   )
-  const isMissionResultOpen = encounter.status !== 'active'
-  const isMissionBriefingOpen =
-    encounter.status === 'active' && dismissedMissionEncounterId !== encounter.id
-
   const startMoveAnimation = useCallback((move) => {
     const movingPiece = encounter.pieces.find((piece) => piece.id === move.pieceId)
     const capturedPiece = move.capturedPieceId
@@ -710,6 +744,7 @@ export function StormCommanderEncounterPage({
       : null
 
     if (movingPiece) {
+      primeGameAudio()
       setPendingMoveAnimation({
         capturedPiece: capturedPiece ? { ...capturedPiece } : null,
         move,
@@ -733,6 +768,16 @@ export function StormCommanderEncounterPage({
 
     return () => window.clearTimeout(timerId)
   }, [selectionFlash])
+
+  useEffect(() => {
+    if (!pendingMoveAnimation?.capturedPiece) return undefined
+    let stopSound
+    const timer = window.setTimeout(() => { stopSound = playCaptureAudio() }, 0)
+    return () => {
+      window.clearTimeout(timer)
+      stopSound?.()
+    }
+  }, [pendingMoveAnimation])
 
   useEffect(() => {
     if (!pendingMoveAnimation) {
@@ -803,8 +848,36 @@ export function StormCommanderEncounterPage({
   }, [encounter, isEnemyThinking, setEncounter, startMoveAnimation])
 
   useEffect(() => {
-    onBoardAnimationsPausedChange?.(isMissionBriefingOpen)
-  }, [isMissionBriefingOpen, onBoardAnimationsPausedChange])
+    if (
+      !isMissionBriefingOpen ||
+      briefingChatterIndex >= briefingChatterSequence.length - 1
+    ) {
+      return undefined
+    }
+
+    const timerId = window.setTimeout(() => {
+      setBriefingChatterSelection((currentSelection) => {
+        const currentIndex =
+          currentSelection.encounterId === encounter.id ? currentSelection.index : 0
+
+        return {
+          encounterId: encounter.id,
+          index: Math.min(currentIndex + 1, briefingChatterSequence.length - 1),
+        }
+      })
+    }, STORM_COMMANDER_BRIEFING_LINE_DURATION_MS)
+
+    return () => window.clearTimeout(timerId)
+  }, [
+    briefingChatterIndex,
+    briefingChatterSequence.length,
+    encounter.id,
+    isMissionBriefingOpen,
+  ])
+
+  useEffect(() => {
+    onBoardAnimationsPausedChange?.(isBattlePaused)
+  }, [isBattlePaused, onBoardAnimationsPausedChange])
 
   useEffect(() => () => {
     onBoardAnimationsPausedChange?.(false)
@@ -835,6 +908,11 @@ export function StormCommanderEncounterPage({
     opponentPieces,
     playerPieces,
   ])
+
+  const handleOpenMission = useCallback(() => {
+    setBriefingChatterSelection({ encounterId: encounter.id, index: 0 })
+    setDismissedMissionEncounterId(null)
+  }, [encounter.id])
 
   useEffect(() => {
     if (!isMissionBriefingOpen) {
@@ -874,7 +952,7 @@ export function StormCommanderEncounterPage({
 
   function handleSquareClick(square) {
     if (
-      isMoveAnimating ||
+      isMoveAnimating || isBattlePaused ||
       encounter.status !== 'active' ||
       encounter.currentFaction !== encounter.playerFaction
     ) {
@@ -916,22 +994,30 @@ export function StormCommanderEncounterPage({
     'game-page',
     'storm-commander-root',
     'storm-encounter-root',
-    isMissionBriefingOpen ? 'is-mission-briefing-open' : '',
+    isBattlePaused ? 'is-mission-briefing-open' : '',
   ].filter(Boolean).join(' ')
 
   return (
-    <div className={rootClassName} style={rootStyle}>
+    <div className={rootClassName} style={rootStyle} inert={isRadioPlaying || undefined}>
       <div className="play-controls storm-encounter-panel" aria-label="Play controls">
         {onBack && !isMissionResultOpen ? (
           <button type="button" className="back-button" onClick={onBack}>
             Back
           </button>
         ) : null}
+        {onToggleSound ? (
+          <button type="button" className="back-button storm-sound-toggle"
+            aria-label="Mute game sounds" aria-pressed={soundMuted} onClick={onToggleSound}>
+            {soundMuted ? 'Sound off' : 'Sound on'}
+          </button>
+        ) : null}
         <MissionStatusButton
           encounter={encounter}
           isMissionBriefingOpen={isMissionBriefingOpen}
-          onOpenMission={() => setDismissedMissionEncounterId(null)}
+          onOpenMission={handleOpenMission}
         />
+        <button type="button" className="back-button" aria-haspopup="dialog"
+          disabled={isMoveAnimating} onClick={() => setDifficultyOpen(true)}>Difficulty</button>
       </div>
 
       <main className="storm-encounter-shell">
@@ -939,15 +1025,22 @@ export function StormCommanderEncounterPage({
           <ShipCommsWindow
             ariaLabel="Player comms"
             emptyText="Select a Pirate ship to open player comms."
+            isSpeaking={currentBriefingChatter?.side === 'player'}
             piece={playerCommsPiece}
-            pieceRotation={pieceRotation}
             selectionFlash={selectionFlash}
+            transmissionText={
+              currentBriefingChatter?.side === 'player'
+                ? currentBriefingChatter.text
+                : null
+            }
             variant="player"
           />
           <MissionObjectiveStatusPanel encounter={encounter} />
         </div>
 
-        <section className="storm-encounter-play-area" aria-label="Random encounter board">
+        <section ref={boardFocusRef} tabIndex={-1}
+          onPointerDownCapture={() => setDismissedTurnNotice(turnNoticeId)}
+          className="storm-encounter-play-area" aria-label="Random encounter board">
           <div
             className="storm-encounter-board"
             style={boardStyle}
@@ -956,15 +1049,8 @@ export function StormCommanderEncounterPage({
             aria-label={`${encounter.board.width} by ${encounter.board.height} Storm Commander encounter board`}
           >
             {showStarfieldLayers || starfieldLayerStyles ? (
-              <div className="storm-starfield-layers" aria-hidden="true">
-                {STORM_STARFIELD_LAYERS.map(([layerId, styleId]) => (
-                  <span
-                    key={layerId}
-                    className={`storm-starfield-layer storm-starfield-layer-${layerId}`}
-                    style={styleId && starfieldLayerStyles ? starfieldLayerStyles[styleId] : undefined}
-                  />
-                ))}
-              </div>
+              <StormSpaceField paused={isBattlePaused} animation={pendingMoveAnimation}
+                columns={encounter.board.width} rows={encounter.board.height} />
             ) : null}
 
             {squares.map((square) => {
@@ -1028,7 +1114,7 @@ export function StormCommanderEncounterPage({
                   data-testid="storm-encounter-square"
                   data-faction={piece?.faction}
                   style={legalMoveHintStyle}
-                  disabled={isMoveAnimating}
+                  disabled={isMoveAnimating || isBattlePaused}
                   aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}`}
                   onClick={() => handleSquareClick(square)}
                 >
@@ -1042,14 +1128,27 @@ export function StormCommanderEncounterPage({
               encounter={encounter}
             />
           </div>
+          {encounter.status === 'active' && !isBattlePaused ? (
+            <p className={`storm-turn-notice${dismissedTurnNotice === turnNoticeId ? ' is-dismissed' : ''}`}
+              role="status" aria-live="polite"
+              style={{ color: STORM_COMMANDER_FACTION_VISUAL_THEMES[encounter.currentFaction]?.hint }}>
+              {isPlayerTurn ? 'Your move commander!' : 'Enemy is moving!'}
+            </p>
+          ) : null}
         </section>
 
         <ShipCommsWindow
           ariaLabel="Opponent comms"
+          heroOverride={STORM_COMMANDER_HERO_PROFILES.find(hero => hero.id === encounter.enemyCommanderId)}
           emptyText="Touch an opponent ship to scan their comms."
+          isSpeaking={currentBriefingChatter?.side === 'opponent'}
           piece={opponentCommsPiece}
-          pieceRotation={pieceRotation}
           selectionFlash={selectionFlash}
+          transmissionText={
+            currentBriefingChatter?.side === 'opponent'
+              ? currentBriefingChatter.text
+              : null
+          }
           variant="opponent"
         />
 
@@ -1065,6 +1164,7 @@ export function StormCommanderEncounterPage({
       {isMissionResultOpen ? (
         <MissionResultDialog encounter={encounter} onNextMission={handleNewEncounter} />
       ) : null}
+      {difficultyOpen ? <DifficultyDialog duringMatch onClose={() => setDifficultyOpen(false)} /> : null}
     </div>
   )
 }

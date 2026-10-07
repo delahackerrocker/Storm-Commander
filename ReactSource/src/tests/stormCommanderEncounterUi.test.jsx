@@ -11,17 +11,89 @@ import {
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { dismissOpeningRadio } from './radioTestHelpers'
+import {
+  STORM_COMMANDER_BRIEFING_LINE_DURATION_MS,
+  buildPilotChatterSequence,
+} from '../storm-commander/comms/pilotChatter'
 import { StormCommanderEncounterPage } from '../storm-commander/components/StormCommanderEncounterPage'
 
 async function renderRandomEncounterApp(user) {
   const renderResult = render(<App />)
 
-  await user.click(screen.getByRole('button', { name: /^Random Encounter$/ }))
+  await user.click(screen.getByRole('button', { name: /^Press to Play$/ }))
+  await user.click(await screen.findByRole('button', { name: 'Press to Begin' }))
+  await dismissOpeningRadio(user)
+  await user.click(screen.getByRole('button', { name: /Mission status/ }))
 
   return renderResult
 }
 
 describe('Storm Commander random encounter UI', () => {
+  it('plays objective chatter through comms and soft-selects the current speaker before battle', () => {
+    vi.useFakeTimers()
+
+    try {
+      const encounter = {
+        id: 'test_comm_briefing_sequence',
+        title: 'Random Pirate Raid',
+        board: { width: 5, height: 5 },
+        factions: ['pirate', 'imperial'],
+        playerFaction: 'pirate',
+        turnOrder: ['pirate', 'imperial'],
+        currentFaction: 'pirate',
+        round: 1,
+        intro: 'Commander, Imperial signatures just dropped out of slipspace.',
+        capturedValueByPlayer: 0,
+        status: 'active',
+        outcome: null,
+        objective: {
+          type: 'destroyTarget',
+          targetPieceId: 'imperial_queen',
+          text: 'Destroy the Imperial queen.',
+        },
+        pieces: [
+          { id: 'pirate_rook', faction: 'pirate', type: 'r', square: { x: 1, y: 1 } },
+          { id: 'pirate_pawn', faction: 'pirate', type: 'p', square: { x: 0, y: 4 } },
+          { id: 'imperial_queen', faction: 'imperial', type: 'q', square: { x: 3, y: 1 } },
+          { id: 'imperial_pawn', faction: 'imperial', type: 'p', square: { x: 4, y: 4 } },
+        ],
+      }
+      const chatterSequence = buildPilotChatterSequence(encounter)
+
+      render(
+        <StormCommanderEncounterPage
+          encounter={encounter}
+          onBack={() => {}}
+          onBoardAnimationsPausedChange={() => {}}
+          onNewEncounter={() => {}}
+          setEncounter={() => {}}
+        />,
+      )
+
+      const playerComms = screen.getByRole('complementary', { name: /^Player comms$/ })
+      const opponentComms = screen.getByRole('complementary', { name: /^Opponent comms$/ })
+
+      expect(within(playerComms).getByText(`"${chatterSequence[0].text}"`))
+        .toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /B4 Pirate rook square/i }))
+        .toHaveClass('is-player-soft-selected')
+
+      act(() => {
+        vi.advanceTimersByTime(STORM_COMMANDER_BRIEFING_LINE_DURATION_MS)
+      })
+
+      expect(within(opponentComms).getByText(`"${chatterSequence[1].text}"`))
+        .toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /D4 Imperial queen square/i }))
+        .toHaveClass('is-opponent-soft-selected')
+      expect(within(playerComms).queryByText(`"${chatterSequence[0].text}"`))
+        .not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('marks board and ship animations paused while the mission briefing is open', async () => {
     const user = userEvent.setup()
     const onBoardAnimationsPausedChange = vi.fn()
@@ -119,7 +191,7 @@ describe('Storm Commander random encounter UI', () => {
       ])
       expect(within(missionDialog).getByText(/^AI$/)).toBeInTheDocument()
       const briefingAiType = missionDialog.querySelector('.storm-mission-ai-type')
-      expect(briefingAiType).toHaveTextContent(/^Sloppy Aggressive$/)
+      expect(briefingAiType).toHaveTextContent(/^Adaptive · Counterattacker$/)
       expect(briefingAiType).toHaveAttribute('data-faction', 'imperial')
       expect(encounterStatusButton).toHaveTextContent('Mission')
       expect(screen.queryByRole('complementary', { name: /^Encounter status$/ }))
@@ -185,9 +257,9 @@ describe('Storm Commander random encounter UI', () => {
         name: /^Imperial [A-Z][a-z]+ Class$/i,
       })
 
-      expect(within(playerComms).getByRole('img', { name: /Pirate .* comms portrait/i }))
+      expect(within(playerComms).getByRole('img', { name: /Pirate .* chess silhouette/i }))
         .toBeInTheDocument()
-      expect(within(opponentComms).getByRole('img', { name: /Imperial .* comms portrait/i }))
+      expect(within(opponentComms).getByRole('img', { name: /Imperial .* chess silhouette/i }))
         .toBeInTheDocument()
       expect(playerTitle.querySelector('.storm-comms-title-faction')).toHaveTextContent(/^Pirate$/)
       expect(playerTitle.querySelector('.storm-comms-title-class'))
@@ -196,9 +268,9 @@ describe('Storm Commander random encounter UI', () => {
         .toHaveTextContent(/^Imperial$/)
       expect(opponentTitle.querySelector('.storm-comms-title-class'))
         .toHaveTextContent(/^[A-Z][a-z]+ Class$/)
-      expect(within(playerComms).getByRole('img', { name: /Pirate .* comms portrait/i }))
+      expect(within(playerComms).getByRole('img', { name: /Pirate .* chess silhouette/i }))
         .toHaveAttribute('data-faction', 'pirate')
-      expect(within(opponentComms).getByRole('img', { name: /Imperial .* comms portrait/i }))
+      expect(within(opponentComms).getByRole('img', { name: /Imperial .* chess silhouette/i }))
         .toHaveAttribute('data-faction', 'imperial')
       expect(playerComms).toHaveAttribute('data-faction', 'pirate')
       expect(opponentComms).toHaveAttribute('data-faction', 'imperial')
@@ -239,7 +311,7 @@ describe('Storm Commander random encounter UI', () => {
 
       await user.click(screen.getAllByRole('button', { name: /Pirate .* square/i })[0])
 
-      expect(within(playerComms).getByRole('img', { name: /Pirate .* comms portrait/i }))
+      expect(within(playerComms).getByRole('img', { name: /Pirate .* chess silhouette/i }))
         .toBeInTheDocument()
       expect(within(playerComms).getByRole('img', { name: /Moves/i })).toHaveClass(
         'storm-movement-pattern',
