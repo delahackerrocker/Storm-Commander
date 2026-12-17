@@ -532,7 +532,13 @@ function MissionStatusButton({ encounter, isMissionBriefingOpen, onOpenMission }
 
 function StoryProgress({ encounter, selectedPiece }) {
   const { objective, pieces, board } = encounter
-  if (objective.type === 'surviveTurns') return <>Signal · {getObjectiveProgressText(encounter)}</>
+  if (objective.type === 'surviveTurns') return (
+    <span role="progressbar" aria-label="Signal decoded" aria-valuenow={objective.turnsElapsed}
+      aria-valuemin={0} aria-valuemax={objective.turnsRequired}>
+      <span aria-hidden="true">{'●'.repeat(objective.turnsElapsed)}{'○'.repeat(objective.turnsRequired - objective.turnsElapsed)}</span>
+      {' '}{getObjectiveProgressText(encounter)}
+    </span>
+  )
   if (objective.type === 'escapeToSquare') return <>Reach G7 · top right</>
   if (encounter.round === 1 && selectedPiece?.id === 'pip') {
     return <>Step to B3 or capture diagonally on C3</>

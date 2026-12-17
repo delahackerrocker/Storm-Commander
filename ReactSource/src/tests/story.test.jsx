@@ -21,6 +21,30 @@ function play(run, moves) {
 }
 afterEach(() => localStorage.clear())
 
+it('counts Rebel replies and fails if the fourth destroys the last deployed ship', () => {
+  const run = launch({ ...newRun(), index: 1, active: ['pip'], fleet: ['pip', 'bell'] })
+  const b = run.battle
+  b.currentFaction = 'rebel'
+  b.objective = { ...b.objective, turnsElapsed: 3 }
+  b.pieces.find(p => p.id === 'nD6').square = { x: 2, y: 2 }
+  saveRun(run)
+  render(<App />)
+  fireEvent.click(screen.getByText('Continue Story'))
+  expect(screen.queryByRole('progressbar', { name: /signal/i })).toHaveAttribute('aria-valuenow', '3')
+  const loss = play(run, 'C4B2')
+  expect(loss.phase).toBe('lost')
+  expect(loss.fleet).toEqual(['pip', 'bell'])
+})
+
+it('acknowledges early clearance and a surviving deployed courier', () => {
+  const run = launch({ ...newRun(), index: 1, active: ['bell'], fleet: ['pip', 'bell'] })
+  run.battle.pieces = run.battle.pieces.filter(p => ['bell', 'bA6'].includes(p.id))
+  const win = play(run, 'A1A6')
+  expect(win.phase).toBe('after')
+  expect(dialogue(loadRun())[0][1]).toMatch(/early/i)
+  expect(dialogue(win).at(-1)[1]).toMatch(/dent/)
+})
+
 it('teaches the first capture without locking other moves and follows a moving target', () => {
   saveRun(launch(newRun()))
   const view = render(<App />)

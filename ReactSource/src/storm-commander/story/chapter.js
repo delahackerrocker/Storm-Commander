@@ -59,7 +59,9 @@ export function dialogue(run) {
     ['Prank', 'Clearance copied to the tender. We can leave Toll Bell in reserve or take her into the fight.'],
   ]
   if (run.index === 1) return [
-    ['Prank', 'Tracker’s off. Thirty-six names on this thing, Captain. They’ve even billed the kids.'],
+    ['Prank', run.earlyClear
+      ? 'No jamming left. Cracked it early. Thirty-six names, Captain. They’ve even billed the kids.'
+      : 'Tracker’s off. Thirty-six names on this thing, Captain. They’ve even billed the kids.'],
     ['Thalia', 'You’ve got a clean pass. We’ve got a slow boat. What’s your price?'],
     ['Lilith', 'Fall in behind us. Keep your lights off.'],
     ['Prank', !run.fleet.includes('bell') ? 'Saved the tune before we lost her. I can play it through any ship we’ve got.'
@@ -143,5 +145,6 @@ export function settle(run, battle) {
   const fleet = run.fleet.filter(id => !casualties.includes(id))
   if (run.index === 0) fleet.push('bell')
   const lead = battle.pieces.find(p => p.faction === 'pirate' && p.square.x === 6 && p.square.y === 0)?.id
-  return { ...run, phase: 'after', line: 0, battle: null, fleet, lead, casualties, lost: [...run.lost, ...casualties] }
+  const earlyClear = run.index === 1 && battle.objective?.turnsElapsed < missions[1].objective.turnsRequired
+  return { ...run, phase: 'after', line: 0, battle: null, fleet, lead, earlyClear, casualties, lost: [...run.lost, ...casualties] }
 }
