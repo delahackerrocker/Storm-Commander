@@ -3,8 +3,12 @@ import { IosDevicePreviewPage } from './pages/IosDevicePreviewPage'
 import { StartPage } from './pages/StartPage'
 import { PirateIntroPage } from './pages/PirateIntroPage'
 import { StormCommanderPage } from './pages/StormCommanderPage'
+import { StoryPage } from './pages/StoryPage'
+import { loadRun } from './storm-commander/story/save'
+import { newRun } from './storm-commander/story/chapter'
 
 const PAGES = {
+  story: 'story',
   intro: 'intro',
   start: 'start',
   iosPreview: 'ios-preview',
@@ -20,6 +24,7 @@ function getStormViewMode() {
 }
 
 function App() {
+  const [run, setRun] = useState(loadRun)
   const [radioInputUnlockAt, setRadioInputUnlockAt] = useState(0)
   const stormViewMode = getStormViewMode()
   const [currentPage, setCurrentPage] = useState(() =>
@@ -40,7 +45,12 @@ function App() {
     )
   }
 
-  let page = <StartPage onPlay={() => openPage(PAGES.intro)} />
+  if (currentPage === PAGES.story) {
+    return <StoryPage run={run} setRun={setRun} onBack={() => openPage(PAGES.start)} />
+  }
+
+  let page = <StartPage onPlay={() => openPage(PAGES.intro)} resume={Boolean(run)}
+    onStory={() => { setRun(run ?? newRun()); openPage(PAGES.story) }} />
 
   if (currentPage === PAGES.intro) {
     page = <PirateIntroPage onBegin={() => {

@@ -101,7 +101,7 @@ describe.each(IOS_DEVICE_VIEWPORTS)('iOS device viewport smoke: $name', (viewpor
       render(<App />)
 
       expect(screen.getByRole('main', { name: /^Start menu$/ })).toBeInTheDocument()
-      expect(screen.getAllByRole('button')).toHaveLength(2)
+      expect(screen.getByRole('button', { name: 'Story Mode' })).toBeVisible()
 
       await openPage(user, /^Press to Play$/)
       await user.click(await screen.findByRole('button', { name: 'Press to Begin' }))
@@ -114,7 +114,7 @@ describe.each(IOS_DEVICE_VIEWPORTS)('iOS device viewport smoke: $name', (viewpor
       await dismissOpeningRadio(user)
       await openPage(user, /^Back$/)
       expect(screen.getByRole('button', { name: /^Press to Play$/ })).toBeInTheDocument()
-      expect(screen.getAllByRole('button')).toHaveLength(2)
+      expect(screen.getByRole('button', { name: 'Story Mode' })).toBeVisible()
     } finally {
       randomSpy.mockRestore()
     }

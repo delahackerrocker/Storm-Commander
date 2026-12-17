@@ -6,7 +6,7 @@ import { StormCommanderEncounterPage } from './StormCommanderEncounterPage'
 
 // Mounted with the encounter ID as its key: board updates must never restart the intro.
 export function StormCommanderMission(props) {
-  const [lines] = useState(() => buildOpeningRadio(props.encounter))
+  const [lines] = useState(() => props.encounter.story ? [] : buildOpeningRadio(props.encounter))
   const [inputLocked, setInputLocked] = useState(() => Date.now() < (props.radioInputUnlockAt || 0))
   const [stage, setStage] = useState(0)
   const [isLeaving, setIsLeaving] = useState(false)

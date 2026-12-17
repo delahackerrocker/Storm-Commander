@@ -134,18 +134,22 @@ export function StormCommanderPage({
   onBack,
   startInRandomEncounter = false,
   radioInputUnlockAt = 0,
+  storyBattle,
+  onStoryMove,
 }) {
   const [sideFactions, setSideFactions] = useState(() => createRandomSideFactions())
-  const [encounter, setEncounter] = useState(() =>
+  const [randomEncounter, setRandomEncounter] = useState(() =>
     startInRandomEncounter ? configureEncounterDifficulty(generateRandomEncounter(), getDifficultySettings()) : null,
   )
+  const encounter = storyBattle ?? randomEncounter
+  const setEncounter = onStoryMove ?? setRandomEncounter
   const [areBoardAnimationsPaused, setAreBoardAnimationsPaused] = useState(false)
   const { getCurrentPieceRotation, initialStarfieldStyle, starfieldRootRef } =
     useLowPowerStarfieldMotion(areBoardAnimationsPaused)
   const sideVisualThemes = useMemo(() => createSideVisualThemes(sideFactions), [sideFactions])
 
   useEffect(() => {
-    if (encounter) recordDifficultyResult(encounter)
+    if (encounter && !encounter.story) recordDifficultyResult(encounter)
   }, [encounter])
 
   const handleBoardAnimationsPausedChange = useCallback((isPaused) => {

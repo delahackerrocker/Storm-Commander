@@ -4,7 +4,7 @@ import { DifficultyDialog } from '../storm-commander/components/DifficultyDialog
 
 const SCREENS = ['orange-pirates', 'blue-robocorp', 'yellow-imperials', 'purple-rebels']
 
-export function StartPage({ onPlay }) {
+export function StartPage({ onPlay, onStory, resume }) {
   const [launchUnlockAt, setLaunchUnlockAt] = useState(null)
   const [activeScreen, setActiveScreen] = useState(0)
   const [difficultyOpen, setDifficultyOpen] = useState(false)
@@ -42,6 +42,8 @@ export function StartPage({ onPlay }) {
       <button type="button" className="start-play-button" disabled={Boolean(launchUnlockAt) || difficultyOpen} onClick={() => { primeGameAudio(); setLaunchUnlockAt(Date.now() + 2000) }}>
         <span className="start-accessible-label">Press to Play</span>
       </button>
+      <button type="button" className="start-difficulty-button story-entry" disabled={Boolean(launchUnlockAt) || difficultyOpen}
+        onClick={() => { primeGameAudio(); onStory() }}>{resume ? 'Continue Story' : 'Story Mode'}</button>
       <button type="button" className="start-difficulty-button" disabled={Boolean(launchUnlockAt)}
         aria-haspopup="dialog" onClick={() => setDifficultyOpen(true)}>Difficulty</button>
       {difficultyOpen ? <DifficultyDialog onClose={() => setDifficultyOpen(false)} /> : null}

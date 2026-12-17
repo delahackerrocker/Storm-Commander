@@ -172,6 +172,7 @@ export function getObjectiveProgressText(encounter) {
 
   if (encounter.objective.type === 'escapeToSquare') {
     const { x, y } = encounter.objective.extractionSquare
+    if (encounter.story) return 'Extraction at ' + String.fromCharCode(65 + x) + (encounter.board.height - y)
     return `Extraction at ${x + 1},${y + 1}`
   }
 

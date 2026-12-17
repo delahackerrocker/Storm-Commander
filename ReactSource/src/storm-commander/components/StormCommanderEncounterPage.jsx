@@ -412,7 +412,7 @@ function ShipCommsWindow({
   const pieceName = getPieceDisplayName(piece.type)
   const factionName = getFactionDisplayName(piece.faction)
   const displayPieceName = `${pieceName[0].toUpperCase()}${pieceName.slice(1)}`
-  const shipClassName = `${displayPieceName} Class`
+  const shipClassName = piece.name ? `${piece.name} · ${displayPieceName}` : `${displayPieceName} Class`
   const heroProfile = heroOverride || getStormCommanderHeroForPiece(piece)
   const heroPortrait = heroProfile?.assets.radioPortrait || heroProfile?.assets.portraits[0]
   const activeSelectionFlash =
@@ -667,7 +667,7 @@ export function StormCommanderEncounterPage({
     [encounter.pieces, encounter.playerFaction],
   )
   const briefingChatterSequence = useMemo(
-    () => buildPilotChatterSequence(encounter),
+    () => encounter.story ? [] : buildPilotChatterSequence(encounter),
     [encounter],
   )
   const briefingChatterIndex =
@@ -994,6 +994,7 @@ export function StormCommanderEncounterPage({
     'game-page',
     'storm-commander-root',
     'storm-encounter-root',
+    encounter.story ? 'story-battle' : '',
     isBattlePaused ? 'is-mission-briefing-open' : '',
   ].filter(Boolean).join(' ')
 
@@ -1035,12 +1036,18 @@ export function StormCommanderEncounterPage({
             }
             variant="player"
           />
-          <MissionObjectiveStatusPanel encounter={encounter} />
+          {encounter.story ? (
+            <div className="story-progress" aria-live="polite">
+              {encounter.objective.type === 'surviveTurns'
+                ? 'Signal · ' + getObjectiveProgressText(encounter)
+                : encounter.objective.type === 'destroyTarget' ? 'Capture the marked courier' : 'Reach G7 · top right'}
+            </div>
+          ) : <MissionObjectiveStatusPanel encounter={encounter} />}
         </div>
 
         <section ref={boardFocusRef} tabIndex={-1}
           onPointerDownCapture={() => setDismissedTurnNotice(turnNoticeId)}
-          className="storm-encounter-play-area" aria-label="Random encounter board">
+          className="storm-encounter-play-area" aria-label={encounter.story ? encounter.title : 'Random encounter board'}>
           <div
             className="storm-encounter-board"
             style={boardStyle}
@@ -1113,6 +1120,7 @@ export function StormCommanderEncounterPage({
                   className={className}
                   data-testid="storm-encounter-square"
                   data-faction={piece?.faction}
+                  data-tutorial={encounter.story && encounter.round === 1 && isPlayerTurn && piece?.id === 'pip' && encounter.objective.type === 'destroyTarget' && !selection || undefined}
                   style={legalMoveHintStyle}
                   disabled={isMoveAnimating || isBattlePaused}
                   aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}`}
@@ -1132,7 +1140,9 @@ export function StormCommanderEncounterPage({
             <p className={`storm-turn-notice${dismissedTurnNotice === turnNoticeId ? ' is-dismissed' : ''}`}
               role="status" aria-live="polite"
               style={{ color: STORM_COMMANDER_FACTION_VISUAL_THEMES[encounter.currentFaction]?.hint }}>
-              {isPlayerTurn ? 'Your move commander!' : 'Enemy is moving!'}
+              {encounter.passed ? 'No moves · ' + encounter.passed + ' passed' :
+                encounter.story && isPlayerTurn && encounter.round === 1 && encounter.objective.type === 'destroyTarget'
+                  ? 'Tap Pip · B2' : isPlayerTurn ? 'Your move commander!' : 'Enemy is moving!'}
             </p>
           ) : null}
         </section>

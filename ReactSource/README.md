@@ -14,6 +14,10 @@ npm.cmd run test
 
 ## Play
 
+Choose **Story Mode** for [The Last Ferry](../docs/story/the-last-ferry.md). Capture the courier, survive four Rebel replies and lead the ferry through G7. Tap ships between missions to deploy them or hold them safely in reserve. Only victories commit losses. Retry restores the pre-battle fleet.
+
+**Continue Story** resumes the last saved scene, deployment or resolved move in the same browser. Story battles use the selected difficulty without updating Quick Play’s adaptive record.
+
 - The title screen crossfades between the four approved faction illustrations every three seconds. Tap anywhere, or focus `Press to Play` and press Enter, to open the Pirate fleet introduction. Read the briefing, then select `Press to Begin` to start a random match. The introduction places the Pirate commanders beside the text on wide screens and below the centered text on phones.
 - Pressing Play fades to black over 0.6 seconds, then opens the Pirate introduction. Pressing Begin opens the radio exchange, with transmission dismissal locked for two seconds to prevent accidental skips.
 - You always command the orange Pirate fleet against one opposing faction.
