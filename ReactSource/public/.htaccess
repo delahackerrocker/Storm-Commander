@@ -1,0 +1,4 @@
+# Deploy only inside /storm_commander/, not at the domain root.
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, noimageindex"
+</IfModule>
