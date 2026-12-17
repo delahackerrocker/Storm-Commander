@@ -21,6 +21,18 @@ function play(run, moves) {
 }
 afterEach(() => localStorage.clear())
 
+it('rejects missing or displaced story objectives before resuming', () => {
+  const finale = launch({ ...newRun(), index: 2 })
+  for (const extractionSquare of [null, { x: 0, y: 0 }]) {
+    saveRun({ ...finale, battle: { ...finale.battle, objective: { ...finale.battle.objective, extractionSquare } } })
+    expect(loadRun()).toBeNull()
+  }
+  const first = launch(newRun())
+  first.battle.objective = { ...first.battle.objective, targetPieceId: 'pip' }
+  saveRun(first)
+  expect(loadRun()).toBeNull()
+})
+
 it('identifies G7 for touch and screen readers and preserves the rescued roster across replay', () => {
   const run = launch({ ...newRun(), index: 2, fleet: ['pip'], active: ['pip', 'loan'] })
   run.battle.pieces = run.battle.pieces.filter(p => p.id !== 'pip')

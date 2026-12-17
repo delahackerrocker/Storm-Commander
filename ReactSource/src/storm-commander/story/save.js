@@ -19,8 +19,14 @@ export function loadRun() {
       if (!b?.story || b.status !== 'active' || !Array.isArray(b.pieces) || !b.pieces.length ||
         b.board?.width !== m.size || b.board.height !== m.size || b.objective?.type !== m.objective.type ||
         b.turnOrder?.[0] !== 'pirate' || b.turnOrder[1] !== m.enemy || !b.turnOrder.includes(b.currentFaction)) return null
-      if (run.index === 1 && (!Number.isInteger(b.objective.turnsElapsed) ||
-        b.objective.turnsElapsed < 0 || b.objective.turnsElapsed >= 4 || b.objective.turnsRequired !== 4)) return null
+      const { extractionSquare, targetPieceId, turnsRequired } = m.objective
+      if (extractionSquare && (b.objective.extractionSquare?.x !== extractionSquare.x ||
+        b.objective.extractionSquare?.y !== extractionSquare.y)) return null
+      if (targetPieceId && (b.objective.targetPieceId !== targetPieceId ||
+        !b.pieces.some(p => p.id === targetPieceId))) return null
+      if (turnsRequired && (!Number.isInteger(b.objective.turnsElapsed) ||
+        b.objective.turnsElapsed < 0 || b.objective.turnsElapsed >= turnsRequired ||
+        b.objective.turnsRequired !== turnsRequired)) return null
       const roster = formation(run)
       const occupied = new Set()
       for (const { id, faction, type, square } of b.pieces) {
