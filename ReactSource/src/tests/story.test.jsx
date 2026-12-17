@@ -21,6 +21,41 @@ function play(run, moves) {
 }
 afterEach(() => localStorage.clear())
 
+it('identifies G7 for touch and screen readers and preserves the rescued roster across replay', () => {
+  const run = launch({ ...newRun(), index: 2, fleet: ['pip'], active: ['pip', 'loan'] })
+  run.battle.pieces = run.battle.pieces.filter(p => p.id !== 'pip')
+  run.battle.pieces.find(p => p.id === 'loan').square = { x: 6, y: 1 }
+  saveRun(run)
+  const app = render(<App />)
+  fireEvent.click(screen.getByText('Continue Story'))
+  expect(screen.queryByLabelText(/^G7 .*extraction/)).toHaveTextContent('G7')
+  app.unmount()
+  const win = play(run, 'G6G7')
+  expect(win.fleet).toEqual([])
+  render(<App />)
+  fireEvent.click(screen.getByText('Continue Story'))
+  fireEvent.click(screen.getByText('Skip scene'))
+  expect(screen.getByText(/Rebel loan opened/)).toBeVisible()
+  fireEvent.click(screen.getByText('Replay chapter'))
+  expect(loadRun()).toEqual(newRun())
+  expect(JSON.parse(localStorage.getItem('storm-ferry-v1-completed'))).toMatchObject({ fleet: [], lead: 'loan' })
+})
+
+it('reports blockade destruction without inventing a ship at the beacon', () => {
+  const run = launch({ ...newRun(), index: 2, fleet: ['bell'], active: ['bell'] })
+  run.battle.pieces = run.battle.pieces.filter(p => ['bell', 'bF7'].includes(p.id))
+  const win = play(run, 'F1F7')
+  expect(dialogue(win)[0][1]).toMatch(/Lane’s clear/)
+  expect(advanceScene(win).phase).toBe('complete')
+})
+
+it('rejects broken board checkpoints instead of offering a crashing Continue button', () => {
+  const run = launch(newRun())
+  run.battle.pieces[0].square = null
+  saveRun(run)
+  expect(loadRun()).toBeNull()
+})
+
 it('counts Rebel replies and fails if the fourth destroys the last deployed ship', () => {
   const run = launch({ ...newRun(), index: 1, active: ['pip'], fleet: ['pip', 'bell'] })
   const b = run.battle

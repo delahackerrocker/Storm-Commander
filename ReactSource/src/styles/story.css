@@ -111,6 +111,7 @@
 .crew small { display: block; font-weight: normal; text-transform: capitalize; color: #e1d3c5; }
 .crew b { font: bold 13px monospace; color: var(--amber); }
 .storm-encounter-board button[data-tutorial=true] { outline: 3px solid #ffbd61; outline-offset: -4px; }
+.story-battle .wake-label { color: #afffb4; font: 900 14px monospace; pointer-events: none; }
 .story-progress { text-align: center; font-weight: 800; color: #ffbc80; font-size: 15px; }
 @media (max-width: 560px) and (orientation: portrait) {
   .storm-commander-root.story-battle .storm-encounter-shell {

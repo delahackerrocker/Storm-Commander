@@ -1,4 +1,5 @@
-import { dialogue, missions, ships } from './chapter'
+import { dialogue, formation, missions, ships } from './chapter'
+import { isInsideEncounterBoard } from '../tactics/encounterMovement'
 
 const key = 'storm-ferry-v1'
 const phases = ['opening', 'deploy', 'battle', 'after', 'lost', 'blocked', 'complete']
@@ -11,8 +12,24 @@ export function loadRun() {
     for (const ids of [run.fleet, run.active, run.casualties, run.lost]) {
       if (!Array.isArray(ids) || !ids.every(id => Object.hasOwn(ships, id))) return null
     }
-    if (run.phase === 'battle' && (!run.battle?.story || !run.battle.pieces?.length ||
-      !run.battle.objective || run.battle.board?.width !== missions[run.index].size)) return null
+    if (run.lead && !Object.hasOwn(ships, run.lead)) return null
+    if (run.phase === 'battle') {
+      const b = run.battle
+      const m = missions[run.index]
+      if (!b?.story || b.status !== 'active' || !Array.isArray(b.pieces) || !b.pieces.length ||
+        b.board?.width !== m.size || b.board.height !== m.size || b.objective?.type !== m.objective.type ||
+        b.turnOrder?.[0] !== 'pirate' || b.turnOrder[1] !== m.enemy || !b.turnOrder.includes(b.currentFaction)) return null
+      if (run.index === 1 && (!Number.isInteger(b.objective.turnsElapsed) ||
+        b.objective.turnsElapsed < 0 || b.objective.turnsElapsed >= 4 || b.objective.turnsRequired !== 4)) return null
+      const roster = formation(run)
+      const occupied = new Set()
+      for (const { id, faction, type, square } of b.pieces) {
+        if (!Number.isInteger(square?.x) || !Number.isInteger(square.y) || !isInsideEncounterBoard(b.board, square) ||
+          !roster.some(p => p.id === id && p.type === type && p.faction === faction)) return null
+        occupied.add(square.y * m.size + square.x)
+      }
+      if (occupied.size !== b.pieces.length || new Set(b.pieces.map(p => p.id)).size !== b.pieces.length) return null
+    }
     return run
   } catch { return null }
 }

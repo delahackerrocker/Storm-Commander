@@ -1138,10 +1138,11 @@ export function StormCommanderEncounterPage({
                   data-tutorial={encounter.story && encounter.round === 1 && isPlayerTurn && piece?.id === 'pip' && encounter.objective.type === 'destroyTarget' && !selection || undefined}
                   style={legalMoveHintStyle}
                   disabled={isMoveAnimating || isBattlePaused}
-                  aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}${encounter.story && isTarget ? ', marked courier' : ''}`}
+                  aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}${encounter.story && isTarget ? ', marked courier' : ''}${encounter.story && isExtraction ? ', extraction' : ''}`}
                   onClick={() => handleSquareClick(square)}
                 >
                   <span className="storm-selection-ring" aria-hidden="true" />
+                  {encounter.story && isExtraction && !piece && <span className="wake-label">G7</span>}
                   <StormCommanderEncounterPiece piece={piece} pieceRotation={pieceRotation} />
                 </button>
               )
