@@ -530,6 +530,17 @@ function MissionStatusButton({ encounter, isMissionBriefingOpen, onOpenMission }
   )
 }
 
+function StoryProgress({ encounter, selectedPiece }) {
+  const { objective, pieces, board } = encounter
+  if (objective.type === 'surviveTurns') return <>Signal · {getObjectiveProgressText(encounter)}</>
+  if (objective.type === 'escapeToSquare') return <>Reach G7 · top right</>
+  if (encounter.round === 1 && selectedPiece?.id === 'pip') {
+    return <>Step to B3 or capture diagonally on C3</>
+  }
+  const target = pieces.find(piece => piece.id === objective.targetPieceId)
+  return <>Capture the courier · {target && getSquareLabel(target.square, board)}</>
+}
+
 function MissionObjectiveStatusPanel({ encounter }) {
   return (
     <section
@@ -1038,9 +1049,7 @@ export function StormCommanderEncounterPage({
           />
           {encounter.story ? (
             <div className="story-progress" aria-live="polite">
-              {encounter.objective.type === 'surviveTurns'
-                ? 'Signal · ' + getObjectiveProgressText(encounter)
-                : encounter.objective.type === 'destroyTarget' ? 'Capture the marked courier' : 'Reach G7 · top right'}
+              <StoryProgress encounter={encounter} selectedPiece={selectedPiece} />
             </div>
           ) : <MissionObjectiveStatusPanel encounter={encounter} />}
         </div>
@@ -1123,7 +1132,7 @@ export function StormCommanderEncounterPage({
                   data-tutorial={encounter.story && encounter.round === 1 && isPlayerTurn && piece?.id === 'pip' && encounter.objective.type === 'destroyTarget' && !selection || undefined}
                   style={legalMoveHintStyle}
                   disabled={isMoveAnimating || isBattlePaused}
-                  aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}`}
+                  aria-label={`${getSquareLabel(square, encounter.board)} ${getEncounterPieceLabel(piece)} ${actionLabel}${encounter.story && isTarget ? ', marked courier' : ''}`}
                   onClick={() => handleSquareClick(square)}
                 >
                   <span className="storm-selection-ring" aria-hidden="true" />

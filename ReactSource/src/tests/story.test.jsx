@@ -21,6 +21,23 @@ function play(run, moves) {
 }
 afterEach(() => localStorage.clear())
 
+it('teaches the first capture without locking other moves and follows a moving target', () => {
+  saveRun(launch(newRun()))
+  const view = render(<App />)
+  fireEvent.click(screen.getByText('Continue Story'))
+  fireEvent.click(screen.getByLabelText(/^B2 Pirate/))
+  expect(screen.queryByText(/B3.*C3/)).toBeTruthy()
+  expect(screen.getByLabelText(/^C3 .*capture destination/)).toBeEnabled()
+  fireEvent.click(screen.getByLabelText(/^A1 Pirate/))
+  expect(screen.getByLabelText(/^A2 .*legal destination/)).toBeEnabled()
+  view.unmount()
+  play(launch(newRun()), 'B2C3 C5D5')
+  render(<App />)
+  fireEvent.click(screen.getByText('Continue Story'))
+  expect(screen.getByLabelText(/^D5 .*marked courier/)).toBeTruthy()
+  expect(screen.getByText(/courier.*D5/i)).toBeTruthy()
+})
+
 it('plays the full chapter through cold resumes and keeps the reserved courier', () => {
   const one = play(launch(newRun()), 'B2C3 E5C4 C3B4 C4D2 A1A5 D2B1 A5C5')
   expect(one.fleet).toEqual(['odds', 'switch', 'pip', 'bell'])
