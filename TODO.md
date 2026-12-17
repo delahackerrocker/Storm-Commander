@@ -16,6 +16,8 @@ Assessment of local master at `0f0a7a1` on 2026-12-15. Start with **one Pirate e
 
 ## P0 · First playable Story Mode
 
+See [Chapter 1 · The Last Ferry](docs/story/the-last-ferry.md) for the proposed script, deployments, carryover rules and verified example moves. The checklist below tracks the work through playable acceptance.
+
 ### 1. Write the Pirate escape
 
 - [ ] **Earlier direction** · Keep the player with the Pirates. Alternate short anime-style comms scenes with fast tactical battles. Give enemies reasons to fight each other. Keep faction identity in characters, presentation and behavior for now.
