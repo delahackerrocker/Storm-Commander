@@ -13,7 +13,7 @@ it('cycles the fleet art and opens the linked GDD without losing the game entry'
   fireEvent.click(screen.getByRole('button', { name: 'Previous fleet' }))
   expect(screen.getByText(/Rebels/)).toBeVisible()
   fireEvent.click(screen.getByText('Read GDD'))
-  expect(await screen.findByText('The decision')).toBeVisible()
+  expect(await screen.findByText('Document scope')).toBeVisible()
   fireEvent.click(screen.getByText('Next: Battle rules'))
   expect(await screen.findByRole('heading', { name: /02.*Battle rules/ })).toBeVisible()
   fireEvent.click(screen.getByText('Play Game'))

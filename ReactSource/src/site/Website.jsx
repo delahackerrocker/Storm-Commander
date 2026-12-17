@@ -57,7 +57,7 @@ function Cover() {
     <img key={name} className="fleet-art" src={image} alt="" fetchPriority="high" />
     <main className="cover-copy">
       <h1><span>Storm</span> <span>Commander</span></h1>
-      <p>Lead a pirate fleet through a corporate blockade in this chess-inspired space tactics game.</p>
+      <p>A turn-based tactics game with chess movement, single battles and a three-mission campaign.</p>
       <div className="cover-links"><Play />
         <a href="#design"><svg aria-hidden="true" viewBox="0 0 32 26"><path d="M16 6Q9 1 1 5v18q8-4 15 1 7-5 15-1V5Q23 1 16 6v18"/></svg>Read GDD</a>
       </div>
