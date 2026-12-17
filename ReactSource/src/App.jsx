@@ -23,7 +23,7 @@ function getStormViewMode() {
   return new URLSearchParams(window.location.search).get(STORM_VIEW_QUERY_PARAM)
 }
 
-function App() {
+function App({ website = false }) {
   const [run, setRun] = useState(loadRun)
   const [radioInputUnlockAt, setRadioInputUnlockAt] = useState(0)
   const stormViewMode = getStormViewMode()
@@ -49,7 +49,7 @@ function App() {
     return <StoryPage run={run} setRun={setRun} onBack={() => openPage(PAGES.start)} />
   }
 
-  let page = <StartPage onPlay={() => openPage(PAGES.intro)} resume={Boolean(run)}
+  let page = <StartPage website={website} onPlay={() => openPage(PAGES.intro)} resume={Boolean(run)}
     onStory={() => { setRun(run ?? newRun()); openPage(PAGES.story) }} />
 
   if (currentPage === PAGES.intro) {

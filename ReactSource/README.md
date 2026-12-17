@@ -14,6 +14,8 @@ npm.cmd run test
 
 ## Play
 
+The web build opens on the illustrated website. Link directly to `#play`, `#guide`, or `#design` under the same URL. Use `#design/5` for the story chapter. The relative-base Capacitor build and iOS preview bypass the site. Edit the reader in `src/site/design.js` and the player guide in `src/site/guide.js`.
+
 Choose **Story Mode** for [The Last Ferry](../docs/story/the-last-ferry.md). Capture the courier, survive four Rebel replies and lead the ferry through G7. Tap ships between missions to deploy them or hold them safely in reserve. Only victories commit losses. Retry restores the pre-battle fleet.
 
 **Continue Story** resumes the last saved scene, deployment or resolved move in the same browser. Story battles use the selected difficulty without updating Quick Play’s adaptive record.

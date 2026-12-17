@@ -1,0 +1,139 @@
+.storm-site {
+  --fire:#ff6507;
+  --paper:#fff1db;
+  --display:Anton, Impact, sans-serif;
+  --edge:max(2.4vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  font: 550 clamp(16px,1.32vw,24px)/1.4 'DM Sans Variable',sans-serif;
+  color:#faf9f9;
+  background:#090d17;
+  isolation:isolate;
+  padding: max(8px,env(safe-area-inset-top)) var(--edge) max(3.5vh,env(safe-area-inset-bottom));
+  min-height:100vh;
+  min-height:100svh;
+}
+.storm-site a,.site-return { text-decoration:none; color:inherit; }
+.storm-site button { padding:0; background:none; border:0; color:inherit; cursor:pointer; }
+.storm-site :focus-visible,.site-return:focus-visible { outline:3px solid #ffce76; outline-offset:4px }
+.storm-site svg { width:1.45em; fill:none; stroke:currentColor; stroke-width:1.65; flex-shrink:0 }
+.storm-site :is(header,nav,footer,footer div,a,.cover-links,.ticks,button) {display:flex; align-items:center}
+.storm-site header {gap:2.3vw; font-weight:700; text-shadow:0 2px 6px #050710; z-index:1; position:relative}
+.storm-site .insignia {margin-right:auto; gap:.4em; font:400 clamp(22px,2.14vw,42px)/1 var(--display);text-transform:uppercase}
+.insignia span,.storm-site .launch-game span {transform:skewX(-13deg)}
+.storm-site .insignia svg {width:3.35em; fill:var(--fire); color:var(--fire);stroke:none}
+.storm-site header nav {gap:2.3vw}
+.storm-site header nav a {min-height:48px; position:relative}
+.storm-site header nav [aria-current]::after {content:'';position:absolute; bottom:0; left:0;width:100%;height:.28em;background:var(--fire)}
+.storm-site .audio-switch {min-height:44px;min-width:46px; justify-content:end;filter:drop-shadow(0 1px 3px #000)}
+.audio-switch::before {content:'';width:1px;height:1.5em;background:currentColor;margin-right:2.1vw}
+.storm-site .audio-switch svg {width:1.75em}
+.storm-site.overview {position:relative; display:flex; flex-direction:column;overflow:hidden;background:#0e101a}
+.fleet-art {position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:fill}
+.cover-copy {margin:clamp(26px,4vh,8vw) 0 5vh; width:51%}
+.storm-site :is(h1,h2,h3) {margin:0; text-transform:uppercase; font-family:var(--display);font-weight:400;line-height:1.05}
+.cover-copy h1 {font-size:min(12.4vw,20svh);color:var(--paper);letter-spacing:-.035em;line-height:.93; white-space:nowrap}
+.cover-copy h1 span {display:block;transform:skewX(-14deg) scaleX(.96);transform-origin:left center}
+.cover-copy h1 span+span {transform:skewX(-14deg) scaleX(.81);color:var(--fire)}
+.cover-copy p {font-size:clamp(17px,1.65vw,34px);line-height:1.26;max-width:24.5em;margin:.8em 0 1.3em;font-weight:600;text-shadow:0 2px 5px #070a13}
+.cover-links {gap:2.2vw;font-size:1.5vw;font-weight:650}
+.cover-links a {gap:.6em;min-height:46px;text-shadow:0 2px 5px #000}
+.storm-site .launch-game {background:var(--fire);color:#080905;justify-content:center;gap:.38em;font:400 2.68vw/1 var(--display);text-shadow:none;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% 65%,91% 100%,0 100%);padding:.46em 1.12em .5em .85em;min-height:48px}
+.storm-site .launch-game svg {width:.78em;stroke:none}
+.storm-site .launch-game:is(:hover,:focus-visible) {background:#ffab54}
+.storm-site footer {margin-top:auto;gap:1vw;font:bold 1.35vw monospace;text-transform:uppercase;letter-spacing:.055em;text-shadow:0 2px 5px #000}
+.storm-site footer div {gap:1.65vw;margin-right:auto}
+.ticks {gap:.45vw}
+.ticks i {width:2.75vw;height:4px;background:#b9b9bc}
+.ticks .lit {height:6px;background:var(--fire)}
+.storm-site footer button {min-width:46px;min-height:46px;width:3.6vw;height:3.1vw;border:1.6px solid;justify-content:center;background:#0a102850}
+.storm-site footer button:hover {background:#0a1028}
+.site-return {position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2;background:#090d17db;color:white;font-weight:700;padding:12px 18px;border-radius:4px}
+.reader {display:grid;grid-template-columns:25% 1fr;margin:4vh auto 0;width:min(97%,1500px);font-size:clamp(17px,1.53vw,24px)}
+.reader aside {border-right:1px solid #424854}
+.storm-site .reader nav {align-items:stretch;flex-direction:column;gap:.34em;margin:2em 0}
+.reader nav a {min-height:44px;padding:.35em .85em;gap:1.15em;border-left:4px solid transparent}
+.reader nav [aria-current] {border-color:var(--fire)}
+.reader [aria-current],.reader :is(h1,h2) span,.reader .read-next,.storm-site:not(.overview) header [aria-current] {color:var(--fire)}
+.reader :is(h1,h2,h3) {transform:skewX(-13deg);transform-origin:left bottom}
+.reader h1 {font-size:3.7em;line-height:1}
+.reader h1 span {display:block}
+.reader h2 {font-size:3em}
+.reader h3 {font-size:1.6em;margin-top:1em}
+.reader p {margin:.7em 0 0;max-width:68ch}
+.reader article {padding-left:4vw;min-width:0}
+.reader .launch-game {font-size:1.4em;width:fit-content}
+.read-next {gap:.7em;justify-content:end;font-weight:750;margin-top:2em;min-height:48px}
+.reader select {display:none}
+.storm-site a:not(.launch-game):hover,.storm-site .audio-switch:hover {color:#ffce91}
+.overview header nav [aria-current]::after {box-shadow:0 1px 4px #481900}
+@media (max-aspect-ratio: 1/1) {
+  .overview .fleet-art {height:auto;width:125%;left:auto;top:8%;mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
+  .cover-copy {width:100%;margin:auto 0 0;padding-top:52vw}
+  .cover-copy h1 {font-size:19vw;text-shadow:0 3px 12px #090c18}
+  .cover-copy p {font-size:clamp(16px,3.6vw,23px)}
+  .cover-links {gap:5vw;font-size:clamp(15px,3.6vw,20px)}
+  .cover-links .launch-game {font-size:clamp(21px,5.4vw,36px)}
+  .storm-site footer {margin-top:5vh;font-size:clamp(12px,3vw,18px);gap:10px}
+  .storm-site footer div {gap:3vw}
+}
+@media(max-width:800px) {
+  .storm-site {padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .storm-site header {flex-wrap:wrap;gap:0;font-size:15px}
+  .storm-site header nav {order:3;width:100%;justify-content:space-between}
+  .storm-site header nav a {min-height:44px}
+  .reader {display:block;margin-top:25px;width:100%}
+  .reader aside {display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;border:0}
+  .storm-site .reader nav {display:none}
+  .reader h1 {font-size:clamp(26px,6vw,44px)}
+  .reader h1 span {display:inline}
+  .reader .launch-game {font-size:18px;min-height:44px;padding:.5em .8em}
+  .reader select {display:block;grid-area:2/1/3/3;background:#101621;color:white;font:inherit;border:1px solid #676e79;padding:12px}
+  .reader article {padding:30px 0}
+  .reader h2 {font-size:clamp(31px,7.7vw,48px)}
+  .reader h3 {font-size:1.33em}
+  .reader p {line-height:1.55}
+}
+@media (max-width:800px) and (orientation:portrait) {
+  .overview .fleet-art {top:86px}
+  .cover-copy {padding-top:52vw}
+  .cover-copy h1 {font-size:21vw}
+  .cover-copy p {margin:.9em 0 1.1em}
+  .storm-site footer {margin-top:3vh}
+}
+@media (max-height:550px) and (min-aspect-ratio:1/1) {
+  .storm-site header {flex-wrap:nowrap;font-size:13px}
+  .storm-site header nav {width:auto;order:0;gap:2vw}
+  .storm-site .insignia {font-size:17px}
+  .cover-copy {margin:2vh 0;width:46%}
+  .overview .fleet-art {width:110%;left:0;mask-image:linear-gradient(115deg,transparent 18%,#000 62%)}
+  .cover-copy p {font-size:14px;margin:.6em 0}
+  .cover-links {font-size:14px}
+  .storm-site.overview {padding-bottom:8px}
+  .storm-site.overview .cover-copy p {font-size:clamp(12px,2vw,16px)}
+  .storm-site footer {font-size:12px}
+}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio: 7/5) {
+  .cover-copy {margin-top:10vh}
+  .cover-copy p {max-width:40vw}
+  .cover-links {font-size:16px}
+}
+@media(max-width: 370px) {
+  .storm-site .insignia {font-size:18px}
+  .cover-links {gap:10px;font-size:14px}
+  .reader h1 {font-size:23px}
+  .cover-copy {padding-top:47vw}
+  .cover-copy p {font-size:15px}
+  .storm-site footer {margin-top:10px}
+}
+@media (min-width:550px) and (max-aspect-ratio: 1/1) {
+  .overview .fleet-art {width:110%}
+  .cover-copy {padding-top:47vw}
+  .cover-copy h1 {font-size:17vw}
+}
+@media(min-width:801px) and (max-width:1050px) {
+  .reader h1 {font-size:3em}
+  .reader .launch-game {font-size:1.15em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fleet-art {animation:arrive .45s ease-out}
+  @keyframes arrive {from {opacity:.4;transform:scale(1.015)}}
+}

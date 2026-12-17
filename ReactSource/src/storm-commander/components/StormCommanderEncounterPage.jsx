@@ -412,7 +412,7 @@ function ShipCommsWindow({
   const pieceName = getPieceDisplayName(piece.type)
   const factionName = getFactionDisplayName(piece.faction)
   const displayPieceName = `${pieceName[0].toUpperCase()}${pieceName.slice(1)}`
-  const shipClassName = piece.name ? `${piece.name} · ${displayPieceName}` : `${displayPieceName} Class`
+  const shipClassName = `${displayPieceName} Class`
   const heroProfile = heroOverride || getStormCommanderHeroForPiece(piece)
   const heroPortrait = heroProfile?.assets.radioPortrait || heroProfile?.assets.portraits[0]
   const activeSelectionFlash =
@@ -1158,7 +1158,7 @@ export function StormCommanderEncounterPage({
               style={{ color: STORM_COMMANDER_FACTION_VISUAL_THEMES[encounter.currentFaction]?.hint }}>
               {encounter.passed ? 'No moves · ' + encounter.passed + ' passed' :
                 encounter.story && isPlayerTurn && encounter.round === 1 && encounter.objective.type === 'destroyTarget'
-                  ? 'Tap Pip · B2' : isPlayerTurn ? 'Your move commander!' : 'Enemy is moving!'}
+                  ? 'Tap Pawn · B2' : isPlayerTurn ? 'Your move commander!' : 'Enemy is moving!'}
             </p>
           ) : null}
         </section>

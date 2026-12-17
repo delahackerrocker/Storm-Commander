@@ -572,7 +572,7 @@ describe('Storm Commander random encounter UI', () => {
       .toBeInTheDocument()
     expect(within(playerComms).queryByRole('heading', { name: /^Pirate Queen Class : C4$/ }))
       .not.toBeInTheDocument()
-    expect(within(playerComms).getByRole('img', { name: /^Prank Sumatra hero portrait$/ }))
+    expect(within(playerComms).getByRole('img', { name: /^Pirate Engineer hero portrait$/ }))
       .toBeInTheDocument()
   })
 

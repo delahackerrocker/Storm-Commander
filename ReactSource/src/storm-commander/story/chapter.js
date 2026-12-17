@@ -3,8 +3,8 @@ import { getAllLegalEncounterMoves } from '../tactics/encounterMovement'
 import { advanceEncounterTurn, evaluateEncounterStatus } from '../objectives/encounterObjectives'
 
 export const ships = {
-  odds: ['Long Odds', 'r'], switch: ['Switch', 'n'], pip: ['Pip', 'p'],
-  wick: ['Wick', 'p'], bell: ['Toll Bell', 'r'], loan: ['Rebel loan', 'p'],
+  odds: ['Rook', 'r'], switch: ['Knight', 'n'], pip: ['Pawn 1', 'p'],
+  wick: ['Pawn 2', 'p'], bell: ['Captured Rook', 'r'], loan: ['Borrowed Pawn', 'p'],
 }
 
 export const missions = [
@@ -13,12 +13,12 @@ export const missions = [
     slots: { odds: 'A1', switch: 'D1', pip: 'B2', wick: 'D2' },
     opposition: ['rC5', 'nE5', 'pC3', 'pB4'],
     objective: { type: 'destroyTarget', targetPieceId: 'rC5', text: 'Take the marked courier. Follow the mark if it moves.' },
-    hint: 'Tap Pip at B2. Scouts step straight and take diagonally. Try C3.',
+    hint: 'Tap the Pawn at B2. Step to B3 or capture diagonally on C3.',
     defeat: 'Missed the last jump. I’ll get us another approach.',
     opening: [
-      ['Prank', 'We’ve got fuel for one jump. Anyone got the money to buy one?'],
-      ['Lilith', 'Blue courier. Gold seal. There’s our ticket. Commander, take out its drive.'],
-      ['Fenris', 'I know that voice. Commander, say your name again.'],
+      ['Engineer', 'We’ve got fuel for one jump. Anyone got the money to buy one?'],
+      ['Captain', 'Blue courier. The marked Rook has the jump clearance. Take out its drive.'],
+      ['Corporate', 'I know that voice. Commander, repeat your last transmission.'],
     ],
   },
   {
@@ -29,9 +29,9 @@ export const missions = [
     hint: 'Ships in reserve stay safe. A fresh Rook can break the blockade ahead.',
     defeat: 'Signal’s gone. Ferry, stay dark.',
     opening: [
-      ['Prank', 'Four rings and I can peel the tracker off the clearance.'],
-      ['Thalia', 'You get one more ring. Then I put a hole in every dish you’ve got.'],
-      ['Lilith', 'Buy him four, Commander. Keep somebody flying.'],
+      ['Engineer', 'Four rings and I can peel the tracker off the clearance.'],
+      ['Rebel', 'You get one more ring. Then I put a hole in every dish you’ve got.'],
+      ['Captain', 'Buy him four, Commander. Keep somebody flying.'],
     ],
   },
   {
@@ -42,9 +42,9 @@ export const missions = [
     hint: 'One ship opens the wake for everyone. Destroying the blockade also clears the lane.',
     defeat: 'Close the gate.',
     opening: [
-      ['Trace', 'Clearance covers one vessel. Separate from the ferry and you may proceed.'],
-      ['Lilith', 'Prank, how many ships does his scope see?'],
-      ['Prank', 'One very long one. Get anybody to G7 and I’ll light the tow.'],
+      ['Admiral', 'Clearance covers one vessel. Separate from the ferry and you may proceed.'],
+      ['Captain', 'How many ships can they see on radar?'],
+      ['Engineer', 'One very long one. Get anybody to G7 and I’ll light the tow.'],
     ],
   },
 ]
@@ -52,28 +52,28 @@ export const missions = [
 export function dialogue(run) {
   if (run.phase === 'opening') return missions[run.index].opening
   if (run.index === 0) return [
-    ['Prank', 'One slightly used courier. Listen to this. It plays a little tune when you turn the key.'],
+    ['Engineer', 'One slightly used courier. Listen to this. It plays a little tune when you turn the key.'],
     ['Ferry', 'Thirty-six passengers aboard. We’re still waiting for the all-clear.'],
-    ['Lilith', 'Play that again.'],
-    ['Thalia', 'Pirates, kill that transmitter! Every time it rings, the Imperium gets a fix on my ferry.'],
-    ['Prank', 'Clearance copied to the tender. We can leave Toll Bell in reserve or take her into the fight.'],
+    ['Captain', 'Play that again.'],
+    ['Rebel', 'Pirates, kill that transmitter! Every time it rings, the Imperium gets a fix on my ferry.'],
+    ['Engineer', 'Clearance copied to the tender. The captured Rook is ours. Deploy it now or save it for the blockade.'],
   ]
   if (run.index === 1) return [
-    ['Prank', run.earlyClear
+    ['Engineer', run.earlyClear
       ? 'No jamming left. Cracked it early. Thirty-six names, Captain. They’ve even billed the kids.'
       : 'Tracker’s off. Thirty-six names on this thing, Captain. They’ve even billed the kids.'],
-    ['Thalia', 'You’ve got a clean pass. We’ve got a slow boat. What’s your price?'],
-    ['Lilith', 'Fall in behind us. Keep your lights off.'],
-    ['Prank', !run.fleet.includes('bell') ? 'Saved the tune before we lost her. I can play it through any ship we’ve got.'
-      : run.active.includes('bell') ? 'Toll Bell’s still ringing. I’ll have a word with that dent later.'
-        : 'Just took the dust covers off Toll Bell. Who wants to drive?'],
+    ['Rebel', 'You’ve got a clean pass. We’ve got a slow boat. What’s your price?'],
+    ['Captain', 'Fall in behind us. Keep your lights off.'],
+    ['Engineer', !run.fleet.includes('bell') ? 'Saved the tune before we lost her. I can play it through any ship we’ve got.'
+      : run.active.includes('bell') ? 'The captured Rook made it. One more dent to fix.'
+        : 'Dust covers off the captured Rook. Ready to deploy.'],
   ]
   return [
-    ['Prank', run.lead ? ships[run.lead][0] + ' lit the beacon. We’re through. Counting hulls now.' : 'Lane’s clear. Counting hulls now.'],
-    ['Lilith', 'People first, Prank.'],
-    ['Prank', 'Thirty-six. I counted twice.'],
-    ['Prank', run.fleet.includes('pip') ? 'Pip’s got thirty-six people waving at her.' : 'They’re asking who cleared the way. I gave them Pip’s name.'],
-    ['Fenris', 'There you are. I knew I’d recognize my own voice.'],
+    ['Engineer', run.lead ? ships[run.lead][0] + ' lit the beacon. We’re through. Counting hulls now.' : 'Lane’s clear. Counting hulls now.'],
+    ['Captain', 'Count the passengers first.'],
+    ['Engineer', 'Thirty-six. I counted twice.'],
+    ['Engineer', run.fleet.includes('pip') ? 'They’re waving from the ferry. Our Pawn is flashing its lights back.' : 'They saw us lose the Pawn. The ferry just dipped its lights in salute.'],
+    ['Corporate', 'There you are. I knew I’d recognize my own voice.'],
   ]
 }
 

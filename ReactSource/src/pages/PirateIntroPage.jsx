@@ -12,8 +12,8 @@ export function PirateIntroPage({ onBegin }) {
           <button className="pirate-intro-begin" type="button" onClick={onBegin}>Press to Begin</button>
         </section>
         <div className="pirate-intro-crew">
-          <img className="pirate-intro-prank" src={`${import.meta.env.BASE_URL}assets/storm-commander/commanders/prank-sumatra.png`} alt="Pirate commander Prank Sumatra" draggable="false" />
-          <img className="pirate-intro-lilith" src={`${import.meta.env.BASE_URL}assets/storm-commander/commanders/captain-lilith-haraway.png`} alt="Pirate captain Lilith Haraway" draggable="false" />
+          <img className="pirate-intro-prank" src={`${import.meta.env.BASE_URL}assets/storm-commander/commanders/prank-sumatra.png`} alt="Pirate engineer" draggable="false" />
+          <img className="pirate-intro-lilith" src={`${import.meta.env.BASE_URL}assets/storm-commander/commanders/captain-lilith-haraway.png`} alt="Pirate captain" draggable="false" />
         </div>
       </div>
     </main>

@@ -10,8 +10,8 @@ import { primeGameAudio, playRadioCue, isSoundMuted, setSoundMuted } from '../st
 import '../styles/story.css'
 
 const cast = {
-  Prank: 'prank-sumatra', Lilith: 'captain-lilith-haraway', Fenris: 'fenris-scry',
-  Thalia: 'thalia-mott', Trace: 'admiral-bishop-john-trace',
+  Engineer: 'prank-sumatra', Captain: 'captain-lilith-haraway', Corporate: 'fenris-scry',
+  Rebel: 'thalia-mott', Admiral: 'admiral-bishop-john-trace',
 }
 const names = ids => ids.map(id => ships[id][0]).join(', ') || 'None'
 
@@ -49,13 +49,13 @@ function Deployment({ run, setRun }) {
           }
           return <button key={id} aria-pressed={selected} onClick={toggle}>
             <img alt="" src={art.pirate[type]} />
-            <span>{name}<small>{roles[type]} · {cost([id])} pt</small></span>
+            <span>{name}<small>{cost([id])} pt</small></span>
             <b>{selected ? slot(index, active, id) : 'Reserve'}</b>
           </button>
         })}
       </div>
     </div>
-    {ids.includes('loan') && <p>Thalia offers a scout for this battle. Deploy your own ship alongside it.</p>}
+    {ids.includes('loan') && <p>The Rebels offer a Pawn for this battle. Deploy your own ship alongside it.</p>}
     <button className="launch" disabled={!valid} onClick={() => setRun({ ...run, phase: 'opening', line: 0 })}>
       {valid ? 'Confirm fleet' : cost(active) > mission.cap ? 'Over budget' : 'Select your ship'}
     </button>
@@ -84,7 +84,7 @@ function Transmission({ run, setRun, mission }) {
     </div>
     {opening ? <p className="orders">{mission.objective.text} {mission.hint}</p> :
       <p className="orders">Lost this battle · {names(run.casualties)}<br />
-        {run.index === 0 && 'Recovered Toll Bell · '}{cost(run.fleet)} points remaining</p>}
+        {run.index === 0 && 'Recovered a Rook · '}{cost(run.fleet)} points remaining</p>}
     <button className="launch" onClick={() => last ? finish() : setRun({ ...run, line: run.line + 1 })}>
       {last ? opening ? 'Launch mission' : run.index === 2 ? 'View survivors' : 'Manage armada' : 'Next transmission'}
     </button>

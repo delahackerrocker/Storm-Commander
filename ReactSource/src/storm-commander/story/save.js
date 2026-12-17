@@ -35,6 +35,12 @@ export function loadRun() {
         occupied.add(square.y * m.size + square.x)
       }
       if (occupied.size !== b.pieces.length || new Set(b.pieces.map(p => p.id)).size !== b.pieces.length) return null
+      // Refresh display copy in older saves without changing IDs, positions or the next turn.
+      b.intro = m.hint
+      b.objective.text = m.objective.text
+      for (const piece of b.pieces) {
+        if (piece.faction === 'pirate') piece.name = ships[piece.id][0]
+      }
     }
     return run
   } catch { return null }

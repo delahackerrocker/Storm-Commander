@@ -116,20 +116,20 @@ describe('Storm Commander variant', () => {
   it('provides runtime hero profiles with portrait and full body assets', () => {
     expect(STORM_COMMANDER_HERO_PROFILES).toHaveLength(8)
     expect(STORM_COMMANDER_HEROES_BY_FACTION.pirate.map((hero) => hero.fullName)).toEqual([
-      'Prank Sumatra',
-      'Captain Lilith Haraway',
+      'Pirate Engineer',
+      'Pirate Captain',
     ])
     expect(STORM_COMMANDER_HEROES_BY_FACTION.imperial.map((hero) => hero.fullName)).toEqual([
-      'Admiral/Bishop John Trace',
-      'Sister Mary Wren',
+      'Imperial Admiral',
+      'Imperial Officer',
     ])
     expect(STORM_COMMANDER_HEROES_BY_FACTION.robocorp.map((hero) => hero.fullName)).toEqual([
-      'Dayna Scry',
-      'Fenris Scry',
+      'RoboCorp Officer',
+      'RoboCorp Commander',
     ])
     expect(STORM_COMMANDER_HEROES_BY_FACTION.rebel.map((hero) => hero.fullName)).toEqual([
-      'Lance Rosenthorn',
-      'Thalia Mott',
+      'Rebel Officer',
+      'Rebel Commander',
     ])
 
     for (const hero of STORM_COMMANDER_HERO_PROFILES) {

@@ -4,7 +4,7 @@ import { DifficultyDialog } from '../storm-commander/components/DifficultyDialog
 
 const SCREENS = ['orange-pirates', 'blue-robocorp', 'yellow-imperials', 'purple-rebels']
 
-export function StartPage({ onPlay, onStory, resume }) {
+export function StartPage({ onPlay, onStory, resume, website }) {
   const [launchUnlockAt, setLaunchUnlockAt] = useState(null)
   const [activeScreen, setActiveScreen] = useState(0)
   const [difficultyOpen, setDifficultyOpen] = useState(false)
@@ -46,6 +46,7 @@ export function StartPage({ onPlay, onStory, resume }) {
         onClick={() => { primeGameAudio(); onStory() }}>{resume ? 'Continue Story' : 'Story Mode'}</button>
       <button type="button" className="start-difficulty-button" disabled={Boolean(launchUnlockAt)}
         aria-haspopup="dialog" onClick={() => setDifficultyOpen(true)}>Difficulty</button>
+      {website && !difficultyOpen && !launchUnlockAt && <a className="site-return" href="#overview">‹ Website</a>}
       {difficultyOpen ? <DifficultyDialog onClose={() => setDifficultyOpen(false)} /> : null}
     </main>
   )

@@ -21,6 +21,19 @@ function play(run, moves) {
 }
 afterEach(() => localStorage.clear())
 
+it('resumes legacy saves with current piece labels and the same position', () => {
+  const run = launch(newRun())
+  const pawn = run.battle.pieces.find(piece => piece.id === 'pip')
+  pawn.name = 'Pip'
+  run.battle.intro = 'Tap Pip at B2'
+  saveRun(run)
+  const restored = loadRun()
+  expect(restored.battle.intro).toContain('Pawn at B2')
+  expect(restored.battle.pieces.find(piece => piece.id === 'pip')).toMatchObject({
+    name: 'Pawn 1', square: { x: 1, y: 3 },
+  })
+})
+
 it('rejects missing or displaced story objectives before resuming', () => {
   const finale = launch({ ...newRun(), index: 2 })
   for (const extractionSquare of [null, { x: 0, y: 0 }]) {
@@ -47,7 +60,7 @@ it('identifies G7 for touch and screen readers and preserves the rescued roster 
   render(<App />)
   fireEvent.click(screen.getByText('Continue Story'))
   fireEvent.click(screen.getByText('Skip scene'))
-  expect(screen.getByText(/Rebel loan opened/)).toBeVisible()
+  expect(screen.getByText(/Borrowed Pawn opened/)).toBeVisible()
   fireEvent.click(screen.getByText('Replay chapter'))
   expect(loadRun()).toEqual(newRun())
   expect(JSON.parse(localStorage.getItem('storm-ferry-v1-completed'))).toMatchObject({ fleet: [], lead: 'loan' })
@@ -116,7 +129,7 @@ it('plays the full chapter through cold resumes and keeps the reserved courier',
   expect(deployment.active).toEqual(['odds', 'switch', 'pip'])
   const two = play(launch(deployment), 'B2B3 C5C4 B3C4 D6B5 D1B2 B5C3 A1B1 C3B1')
   expect(two.fleet).toEqual(['switch', 'pip', 'bell'])
-  expect(dialogue(two).at(-1)[1]).toMatch(/dust covers/)
+  expect(dialogue(two).at(-1)[1]).toMatch(/dust covers/i)
   const three = play(launch(advanceScene(two)), 'F1F5 B6C4 F5E5 D7D5 E5G5 C4B2 G5G7')
   expect(advanceScene(three)).toMatchObject({ phase: 'complete', lead: 'bell', lost: ['wick', 'odds', 'pip'], fleet: ['switch', 'bell'] })
 })
@@ -167,11 +180,11 @@ it('swaps the two rooks, blocks an over-budget fleet and keeps the reserve after
   saveRun(deployment)
   render(<App />)
   fireEvent.click(screen.getByText('Continue Story'))
-  fireEvent.click(screen.getByText('Toll Bell'))
+  fireEvent.click(screen.getByText('Captured Rook'))
   expect(loadRun().active).toEqual(['switch', 'pip', 'bell'])
-  fireEvent.click(screen.getByText('Wick'))
+  fireEvent.click(screen.getByText('Pawn 2'))
   expect(screen.getByText('Over budget').disabled).toBe(true)
-  fireEvent.click(screen.getByText('Wick'))
+  fireEvent.click(screen.getByText('Pawn 2'))
   fireEvent.click(screen.getByText('Confirm fleet'))
   fireEvent.click(screen.getByText('Skip scene'))
   const second = loadRun()
